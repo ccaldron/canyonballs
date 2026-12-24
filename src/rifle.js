@@ -14,7 +14,7 @@ export class Rifle {
     this.r = renderer; const g = this.group = new THREE.Group(); g.rotation.order = 'YXZ'; scene.add(g); this.body = new THREE.Group(); g.add(this.body);
     this.body.add(new THREE.Mesh(rifleGeo(), solidMat())); this.bolt = new THREE.Mesh(boltGeo(), solidMat()); this.body.add(this.bolt); this.rounds = new Pool(roundGeo(), solidMat({ anim: 'inst' }), 12); this.body.add(this.rounds.mesh);
     this.glove = new THREE.Mesh(gloveGeo(), solidMat()); scene.add(this.glove); this.glove2 = new THREE.Mesh(gloveGeo(), solidMat()); scene.add(this.glove2); for (const m of [this.glove, this.glove2]) m.frustumCulled = false;
-    this.pos = V(0, 1.4, -.3); this.quat = Q(); this.dir = V(0, 0, -1); this.up = V(0, 1, 0); this.right = V(1, 0, 0); this.sup = 0; this.zoom = 1; this.fov = ZOOMS[1]; this.kick = 0; this.kickV = 0; this.cool = 0; this.reload = 0; this.mag = 5; this.ammo = 5; this.breath = 1; this.focus = false; this.winded = false; this.scoped = 0; this.scopeLive = false; this.poop = 0; this.eyes = [V(), V()]; this.range = 300; this.wind = 0; this.flatShot = false; this.lead = null; this.sway = 0; this.tag = 0; this.hide = false;
+    this.pos = V(0, 1.4, -.3); this.quat = Q(); this.dir = V(0, 0, -1); this.up = V(0, 1, 0); this.right = V(1, 0, 0); this.sup = 0; this.zoom = 1; this.fov = ZOOMS[1]; this.kick = 0; this.kickV = 0; this.cool = 0; this.reload = 0; this.mag = 5; this.ammo = 5; this.breath = 1; this.focus = false; this.winded = false; this.scoped = 0; this.scopeLive = false; this.poop = 0; this.eyes = [V(), V()]; this.range = 300; this.wind = 0; this.flatShot = false; this.lead = null; this.probe = 0; this.sway = 0; this.tag = 0; this.hide = false;
     // scope picture
     this.rt = new THREE.WebGLRenderTarget(896, 896, { samples: 4, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     this.cam = new THREE.PerspectiveCamera(5.4, 1, 1.5, 6500); this.cam.matrixAutoUpdate = false; scene.add(this.cam);
@@ -80,7 +80,7 @@ export class Rifle {
     const on = this.scopeLive ? 1 : 0; this.lens.material.uniforms.uOn.value = on; this.lens.material.uniforms.uPoop.value = this.poop; if (!on) return;
     const c = this.cam, g = this.group; if (info.bulletCam) { c.position.copy(info.bulletCam.pos); c.up.copy(UP); c.lookAt(info.bulletCam.at); c.fov = info.bulletCam.fov; c.updateMatrix(); } else { c.position.set(0, SCOPE_Y, -.37).applyMatrix4(g.matrixWorld); c.quaternion.copy(g.quaternion); c.fov = this.fov; c.updateMatrix(); }
     c.near = info.bulletCam ? .3 : 1.5; c.updateMatrixWorld(true); c.updateProjectionMatrix(); this._hud(c, info);
-    const r = this.r, xr = r.xr.enabled, t = r.getRenderTarget(), vis = this.body.visible; r.xr.enabled = false; this.body.visible = false; const back = info.hide(); this.hud.mesh.visible = true; r.setRenderTarget(this.rt); r.render(scene, c); this.hud.mesh.visible = false; back(); this.body.visible = vis; r.setRenderTarget(t); r.xr.enabled = xr;
+    const r = this.r, xr = r.xr.enabled, t = r.getRenderTarget(), vis = this.body.visible; r.xr.enabled = false; this.body.visible = false; const back = info.hide(); this.hud.mesh.visible = true; r.setRenderTarget(this.rt); r.render(scene, c); this.hud.mesh.visible = false; back(); this.body.visible = vis; if (xr && r.xr.isPresenting && this.probe < 4 && ++this.probe === 4) this._probe(); r.setRenderTarget(t); r.xr.enabled = xr;
   }
   _hud(c, info) {
     const h = this.hud, I = _I, T2 = Math.tan(this.fov * Math.PI / 360), K = [.02, .02, .025], W = [1, .97, .88], line = (x, y, w, t, rot = 0) => { h.rect(I, x, y, w + .006, t + .005, W, .22, rot); h.rect(I, x, y, w, t, K, .92, rot); }; h.begin();
@@ -98,6 +98,10 @@ export class Rifle {
       const e = this._v || (this._v = V()); for (const p of info.popups) { e.set(p.x, p.y, p.z).project(c); if (e.z > 1 || Math.abs(e.x) > .95 || Math.abs(e.y) > .95) continue; h.text(tx(p.str), I, p.big ? .082 : .062, p.col, p.a, .14, 0, clamp(e.x, -.6, .6), clamp(e.y + .10 + p.rise * .10, -.6, .66)); }
     }
     h.end();
+  }
+  _probe() { // some headset browsers can't smooth an off-screen picture; if the glass comes back black, use a plain one
+    const px = new Uint8Array(4 * 64); let sum = 0; try { for (const y of [.35, .65]) { this.r.readRenderTargetPixels(this.rt, this.rt.width * .3 | 0, this.rt.height * y | 0, 64, 1, px); for (let i = 0; i < 256; i++) if (i % 4 < 3) sum += px[i]; } } catch { return; } if (sum > 0) return;
+    const n = new THREE.WebGLRenderTarget(1024, 1024, { samples: 0, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); this.lens.material.uniforms.tR.value = n.texture; this.rt.dispose(); this.rt = n; this.plain = true;
   }
   shutter() { this.over.material.uniforms.uOn.value = clamp((this.scoped - .25) / .5); }
   setGloves(a, b) { for (const [m, h] of [[this.glove, a], [this.glove2, b]]) { m.visible = !!h; if (h) { m.position.copy(h.pos); m.quaternion.copy(h.quat); } } }

@@ -11,9 +11,9 @@ const $ = id => document.getElementById(id), debug = /[?&]debug/.test(location.s
 /* ------------------------------------------------ renderer ------------------------------------------------ */
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(0x9c8f94, 1); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.info.autoReset = false;
 document.body.prepend(renderer.domElement); const el = renderer.domElement; el.tabIndex = 0;
-const scene = new THREE.Scene(), rig = new THREE.Group(), seat = new THREE.Group(), camera = new THREE.PerspectiveCamera(60, 1, .05, 7000); rig.add(seat); seat.add(camera); scene.add(rig);
+const scene = new THREE.Scene(), rig = new THREE.Group(), seat = new THREE.Group(), camera = new THREE.PerspectiveCamera(60, 1, .07, 7000); rig.add(seat); seat.add(camera); scene.add(rig);
 const small = matchMedia('(pointer: coarse)').matches; let W = 1, H = 1;
-function size() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75)); if (!renderer.xr.isPresenting) renderer.setSize(W, H); camera.aspect = W / H; camera.fov = W < H ? 66 : 58; camera.updateProjectionMatrix(); }
+function size() { if (renderer.xr.isPresenting) return; W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75)); renderer.setSize(W, H); camera.aspect = W / H; camera.fov = W < H ? 66 : 58; camera.updateProjectionMatrix(); }
 addEventListener('resize', size); size();
 
 /* ------------------------------------------------ loading ------------------------------------------------ */
@@ -38,7 +38,7 @@ async function enterVR() {
   document.exitPointerLock?.(); renderer.xr.setFramebufferScaleFactor(1.0); await renderer.xr.setSession(session); renderer.xr.setFoveation(.6); try { const r = session.supportedFrameRates; if (r && session.updateTargetFrameRate) if ([...r].includes(72)) await session.updateTargetFrameRate(72); } catch { /* keep the default rate */ }
   calm = 0; warm = 0; main = -1; document.body.classList.add('vr'); $('title').classList.add('off'); $('hud').hidden = true; rifle.over.visible = false; if (game.mode === 'menu') { game.menu(); setTimeout(() => game.intro(), 1400); } game.dirty = true; renderer.xr.getReferenceSpace()?.addEventListener?.('reset', () => { calm = 0; });
   session.addEventListener('visibilitychange', () => { paused = session?.visibilityState !== 'visible'; if (paused) audio.ctx?.suspend(); else audio.ctx?.resume(); });
-  session.addEventListener('end', () => { session = null; paused = false; document.body.classList.remove('vr'); rig.position.set(0, 0, 0); seat.position.set(0, 0, 0); seat.rotation.set(0, 0, 0); game.railH = .98; size(); game.dirty = true; rifle.setGloves(null, null); voices.hush(); game.reset(); game.menu(); $('title').classList.remove('off'); $('hud').hidden = true; });
+  session.addEventListener('end', () => { session = null; paused = false; document.body.classList.remove('vr'); rig.position.set(0, 0, 0); seat.position.set(0, 0, 0); seat.rotation.set(0, 0, 0); game.railH = .98; setTimeout(size, 60); game.dirty = true; rifle.setGloves(null, null); voices.hush(); game.reset(); game.menu(); $('title').classList.remove('off'); $('hud').hidden = true; });
 }
 function xrFrame(real, frame) {
   const space = renderer.xr.getReferenceSpace(), pose = space && frame?.getViewerPose(space); if (!pose) return false; const p = pose.transform.position, o = pose.transform.orientation; headQ.set(o.x, o.y, o.z, o.w);
