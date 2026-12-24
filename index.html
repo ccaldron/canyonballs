@@ -49,7 +49,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
 #scope { right: 128px; bottom: max(20px, env(safe-area-inset-bottom)); width: 76px; height: 76px; font-size: 16px }
 #zoom { right: 34px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 120px); width: 60px; height: 60px; min-height: 0; font-size: 16px }
 #hold { left: 14px; bottom: max(26px, env(safe-area-inset-bottom)); width: 96px; height: 96px; font-size: 16px; background: var(--cream); box-shadow: 0 4px 0 #a39468, 0 8px 18px #0006 }
-#fire.on { filter: brightness(1.25) } #hold.on { background: #9fe6ff }
+#toss { left: 14px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 112px); width: 96px; height: 96px; border-radius: 50%; padding: 0; display: grid; align-content: center; justify-items: center; background: #3f8f52; color: #fff; box-shadow: 0 4px 0 #23542f, 0 8px 18px #0006; font-size: 20px; touch-action: none }
+#toss small { font: 500 13px/1.1 Park, sans-serif; margin-top: 3px } #toss.hot { background: var(--red); box-shadow: 0 4px 0 #7f1f10, 0 8px 18px #0006; animation: hot .45s infinite alternate ease-in-out } @keyframes hot { to { transform: scale(1.08) } }
+body:not(.touch) #toss { left: 50%; bottom: 92px; width: auto; height: auto; min-height: 0; transform: translateX(-50%); border-radius: 6px; padding: 9px 16px 10px; pointer-events: none !important } body:not(.touch) #toss span::before { content: 'T: ' } body:not(.touch) #toss.hot { animation: none; background: var(--red); box-shadow: 0 4px 0 #7f1f10, 0 8px 18px #0006 }
+#fire.on, #toss.on { filter: brightness(1.25) } #hold.on { background: #9fe6ff }
 #mute { left: 50%; margin-left: -23px; top: max(10px, env(safe-area-inset-top)); width: 46px; min-height: 44px; height: 44px; padding: 0; background: var(--wood); box-shadow: 0 3px 8px #0006; border: 3px solid var(--dark) }
 #mute svg { display: block; margin: auto; width: 22px; fill: none; stroke: var(--yel); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round } #mute.off .w { display: none } #mute:not(.off) .m { display: none }
 body:not(.touch) #fire, body:not(.touch) #scope, body:not(.touch) #hold, body:not(.touch) #zoom, body:not(.scoped) #zoom { display: none }
@@ -85,8 +88,9 @@ body:not(.touch) #fire, body:not(.touch) #scope, body:not(.touch) #hold, body:no
   <button id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="m" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
   <div id="right" class="plaque"><span id="planks"></span><span id="ranch"></span></div>
   <div id="say" hidden><b></b><span></span></div>
-  <button id="hold">Hold<br>breath</button><button id="zoom">Zoom</button><button id="scope">Scope</button><button id="fire">Fire</button>
+  <button id="toss" hidden><span>Toss</span><small id="tossk"></small></button><button id="hold">Hold<br>breath</button><button id="zoom">Zoom</button><button id="scope">Scope</button><button id="fire">Fire</button>
 </div>
+<script>addEventListener('error', () => { const b = document.querySelector('#bar b'); if (b?.textContent === 'Carving the canyon') b.textContent = 'This browser has 3D turned off'; });</script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

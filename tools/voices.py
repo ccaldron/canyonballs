@@ -55,11 +55,14 @@ for who, d in lines.items():
         elif k[:2] == 'sc': (v, p), s = CAST['pirate'][(i + 2) % 5], .5
         else: (v, p), s = CAST['pirate'][i % 5], 1.02
         s = SLOW.get(k, s)
+        if k in ('pt1', 'pt2', 'pt3', 'rn1', 'rn2', 'rn3', 'ct1', 'gl1'): s *= .88
         a = tts.generate(say(text), sid=SID[v], speed=s); x = trim(np.asarray(a.samples, dtype=np.float64)); x = pitch(x, p)
         if k[:2] == 'sc': x = fall(x, 5, -5); x *= np.linspace(1, .55, len(x))
         if who == 'barb': x = radio(x, rng)
         elif who == 'captain':
             g = np.tanh(norm(x, .25) * 2.0) * .5; x = echo(norm(g*.35 + norm(x, .2), .18), [(.27, .20), (.58, .11), (.98, .06)], 1.2)
+        elif k[:2] == 'pk': x = norm(x, .16)  # said right at your feet, so no canyon in it
+        elif k[:2] in ('pt', 'rn', 'ct', 'gl', 'dm'): x = echo(norm(x, .17), [(.21, .10), (.47, .05)], .6)  # close by, on the way down
         else: x = echo(norm(x, .16), [(.19, .26), (.43, .15), (.8, .07)], 1.0)
         x = np.clip(x, -.98, .98)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame',

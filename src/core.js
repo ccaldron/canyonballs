@@ -129,7 +129,7 @@ export class Kit {
 const ANIM = {
   none: '',
   // iA = phase, action, spare, light   iB = hat, leg, beard, flash
-  // actions: 0 stand+wave 1 row 2 point up 3 cheer 4 climb 5 flail 6 saw 7 swim-ring sit 8 stern stand
+  // actions: 0 stand+wave 1 row 2 point up 3 cheer 4 climb 5 flail 6 saw 7 swim-ring sit 8 stern stand 9 up a chain 10 chin over the edge 11 saw from below 12 catch ranch
   crew: /* glsl */`
     float ph = iA.x, act = iA.y, t = uTime * 1. + ph * 7.; int prt = int(aP.x + .5); float g = aP.z;
     if ((g > 0.5 && g < 9.5 && abs(g - iB.x) > .5) || (g > 9.5 && g < 19.5 && abs(g - 10. - iB.y) > .5) || (g > 19.5 && abs(g - 20. - iB.z) > .5)) p *= 0.;
@@ -142,7 +142,11 @@ const ANIM = {
     else if (act < 5.5) { float s = uTime * 17. + ph * 9.; aL = vec3(sin(s) * 1.4 - 1.6, 0., -.9 + cos(s) * .5); aR = vec3(sin(s + 2.) * 1.4 - 1.6, 0., .9 + cos(s + 1.) * .5); lL = sin(s) * .9; lR = -sin(s) * .9; }
     else if (act < 6.5) { float r = sin(t * 14.); aL = vec3(-2.7, 0., -.15); aR = vec3(-1.75 + r * .22, 0., .1); hd = vec2(0., .5); }
     else if (act < 7.5) { aL = vec3(-2.3 + sin(t * 4.) * .4, 0., -.7); aR = vec3(-2.3 - sin(t * 4.) * .4, 0., .7); lL = lR = -1.35; bob = -.55; }
-    else { aR = vec3(-1.5 + sin(t * 1.7) * .5, 0., .5); aL = vec3(.4, 0., -.7); hd.y = .15; }
+    else if (act < 8.5) { aR = vec3(-1.5 + sin(t * 1.7) * .5, 0., .5); aL = vec3(.4, 0., -.7); hd.y = .15; }
+    else if (act < 9.5) { float r = sin(t * 6.5); aL = vec3(-2.75 + r * .42, 0., .32); aR = vec3(-2.75 - r * .42, 0., -.32); lL = -1.0 - r * .4; lR = -1.0 + r * .4; hd = vec2(sin(t * 1.3) * .1, 0.); }
+    else if (act < 10.5) { aL = vec3(-1.46, 0., .10); aR = vec3(-1.46 - max(0., sin(t * 9.)) * .10, 0., -.10); lL = -.9 + sin(t * 3.) * .2; lR = -.7 - sin(t * 3.) * .2; hd = vec2(sin(t * 1.9) * .28, .34); }
+    else if (act < 11.5) { float r = sin(uTime * 14.); aL = vec3(-2.75, 0., .32); aR = vec3(-2.12 + r * .17, 0., -.06); lL = -1.1; lR = -1.0; hd = vec2(sin(t * 2.) * .06, 0.); }
+    else { float r = sin(uTime * 5. + ph * 9.); aL = vec3(-2.85, 0., -.42 - r * .1); aR = vec3(-2.85, 0., .42 + r * .1); lL = .35 + r * .2; lR = .1 - r * .2; hd.y = .75; }
     if (prt == 6) { if ((act > .5 && act < 1.5) || act > 3.5 || abs(iB.z - 3.) < .5) p *= 0.; prt = 3; } if (prt == 7) { if (abs(iB.z - 3.) > .5) p *= 0.; prt = 3; }
     if (prt == 1) { p -= vec3(0., 1.42, 0.); n = p; p = rX(-hd.y) * p; p = rY(hd.x) * p; n = normal; n = rY(hd.x) * (rX(-hd.y) * n); p += vec3(0., 1.42, 0.); }
     if (prt == 2 || prt == 3) { vec3 q = vec3(prt == 2 ? -.25 : .25, 1.3, 0.), a = prt == 2 ? aL : aR; mat3 R = rZ(a.z) * rX(a.x); p = R * (p - q) + q; n = R * n; }
@@ -185,7 +189,8 @@ export function solidMat({ anim = 'none', side = THREE.FrontSide, extra = '', un
       void main() {
         vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; float nl = max(dot(N, uSun), 0.); vec3 v = normalize(cameraPosition - vW);
         vec3 amb = uAmb * mix(vec3(.36, .22, .15), vec3(.44, .52, .70), N.y * .5 + .5);
-        vec3 c = vC * (uSunC * nl * vSF.x + amb + uSunC * .10 * pow(1. - max(dot(N, v), 0.), 3.) * vSF.x) + vC * uGlow;
+        vec3 base = mix(vC, vec3(.95, .90, .74), clamp(-vSF.y, 0., .94));
+        vec3 c = base * (uSunC * nl * vSF.x + amb + uSunC * .10 * pow(1. - max(dot(N, v), 0.), 3.) * vSF.x) + vC * uGlow;
         c = mix(c, vec3(3., 2.2, 1.4), clamp(vSF.y, 0., 1.));
         ${extra}
         gl_FragColor = vec4(tone(haze(c, vW)), 1.);

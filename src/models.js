@@ -4,7 +4,17 @@ const PI = Math.PI, mat4 = () => new THREE.Matrix4();
 
 /* ------------------------------------------------ pirates (feet at 0, facing +z, 1.75 m tall before scaling) ------------------------------------------------ */
 // parts: 0 body 1 head 2/3 arms 4/5 legs 6 sword 7 party cup | outfits: grp 1-9 hat, 10-19 leg, 20-29 face
-export const HAT = { bandana: 1, tricorn: 2, captain: 3, party: 4, none: 9 }, FACE = { patch: 0, black: 1, ginger: 2, bro: 3, ranch: 4 };
+export const HAT = { bandana: 1, tricorn: 2, captain: 3, party: 4, pot: 5, none: 9 }, FACE = { patch: 0, black: 1, ginger: 2, bro: 3, ranch: 4 };
+// An upside-down soup pot worn as a helmet. The lettering is for whoever is looking down at it.
+// It is a model of its own so that forty pirates don't each carry one around for nothing.
+function soupPot(k, y, o = {}) {
+  const iron = 0x33363f; k.cyl(.222, .243, .22, 0, y, 0, iron, { ...o, seg: 16 }); k.tor(.244, .013, 0, y - .108, 0, 0x4a4e59, { ...o, r: [PI / 2, 0, 0], seg: 18 }); k.cyl(.200, .216, .014, 0, y + .115, 0, 0x3d414b, { ...o, seg: 16 });
+  for (const s of [-1, 1]) k.tor(.045, .012, s * .262, y + .02, 0, 0x4a4e59, { ...o, r: [PI / 2, 0, 0], seg: 10 });
+  const st = (x0, z0, x1, z1) => k.box(Math.hypot(x1 - x0, z1 - z0) + .018, .006, .020, (x0 + x1) / 2, y + .1245, (z0 + z1) / 2, 0xf6f2e6, { ...o, r: [0, -Math.atan2(z1 - z0, x1 - x0), 0] });
+  const L = { N: [[0, 1, 0, 0], [0, 0, 1, 1], [1, 1, 1, 0]], O: [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]], P: [[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, .5], [1, .5, 0, .5]], E: [[0, 0, 0, 1], [0, 0, 1, 0], [0, .5, .8, .5], [0, 1, 1, 1]] };
+  [...'NOPE'].forEach((c, i) => { const x = -.170 + i * .092, w = .064, h = .125, z = -h / 2; for (const [a, b, d, e] of L[c]) st(x + a * w, z + b * h, x + d * w, z + e * h); });
+}
+const rod = (k, a, b, r0, r1, hex, o = {}) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), l = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); k.cyl(r1, r0, l, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, hex, { seg: 7, ...o, r: [e.x, e.y, e.z] }); };
 export function crewGeo() {
   const k = new Kit(), skin = 0xd9a07a, red = 0xb32222;
   for (const s of [-1, 1]) {
@@ -13,7 +23,7 @@ export function crewGeo() {
     const p2 = s < 0 ? 2 : 3; k.cyl(.058, .066, .30, s * .25, 1.16, 0, 0xffffff, { part: p2, tint: true, seg: 6 }); k.cyl(.042, .046, .24, s * .25, .92, 0, skin, { part: p2, seg: 6 }); k.ball(.062, s * .25, .78, 0, skin, { part: p2, seg: 6 });
   }
   k.cyl(.17, .18, .16, 0, .77, 0, 0x3b3f55, { seg: 8 });
-  for (let i = 0; i < 6; i++) k.cyl(.205 - Math.abs(i - 3) * .006, .205 - Math.abs(i - 2) * .006, .092, 0, .885 + i * .09, 0, i % 2 ? 0xf3efe4 : 0xffffff, { tint: i % 2 === 0, seg: 9, open: true });
+  for (let i = 0; i < 6; i++) k.cyl(.205 - Math.abs(i - 1.5) * .006, .205 - Math.abs(i - 2.5) * .006, .0905, 0, .885 + i * .09, 0, i % 2 ? 0xf3efe4 : 0xffffff, { tint: i % 2 === 0, seg: 9, open: true });
   k.dome([.20, .07, .20], 0, 1.38, 0, 0xffffff, { tint: true, seg: 8 }); k.cyl(.212, .212, .055, 0, .85, 0, 0x1c1512, { seg: 8 }); k.box(.09, .075, .02, 0, .85, .212, 0xf0c243);
   // head
   k.cyl(.06, .07, .1, 0, 1.42, 0, skin, { part: 1, seg: 6 }); k.ball([.175, .19, .175], 0, 1.60, 0, skin, { part: 1, seg: 9 }); k.ball([.035, .035, .05], 0, 1.585, .185, 0xc98663, { part: 1, seg: 6 });
@@ -156,3 +166,38 @@ export const ITEM_GEO = {
 };
 export function itemGeo(id) { const k = new Kit(); ITEM_GEO[id](k); return k.done(); }
 export function chunkGeo() { const k = new Kit(); k.box(1.3, .12, .28, 0, 0, 0, 0xffffff, { tint: true }); return k.done(); }
+
+/* ------------------------------------------------ up close: chains, and the clearance rack ------------------------------------------------ */
+export function potGeo() { const k = new Kit(); soupPot(k, 0); return k.done(); }
+export function hookGeo() { // a grapnel lying on the boards: chain end at 0, flukes at +z
+  const k = new Kit(), c = 0x565b66, d = 0x6c727e; k.tor(.030, .009, 0, 0, -.012, d, { r: [0, PI / 2, 0], seg: 12 }); rod(k, [0, 0, .012], [0, 0, .30], .013, .017, c); k.ball(.026, 0, 0, .30, d, { seg: 9 });
+  for (const [x, y] of [[0, -1], [0, 1], [1, .15], [-1, .15]]) { const P = [[0, .30], [.085, .335], [.135, .275], [.140, .175]].map(([r, z]) => [x * r, y * r, z]); rod(k, P[0], P[1], .014, .013, c); rod(k, P[1], P[2], .013, .011, c); rod(k, P[2], P[3], .012, .002, d); k.ball(.0135, ...P[1], c, { seg: 7 }); k.ball(.0125, ...P[2], c, { seg: 7 }); }
+  return k.done();
+}
+export const LINK = .150; // length of chain in one copy
+export function linkGeo() { const k = new Kit(), g = new THREE.TorusGeometry(1, .28, 4, 7); for (const [y, r] of [[0, 0], [-.075, PI / 2]]) k.add(g, 0, y, 0, r ? 0x5d636e : 0x767c88, { r: [0, r, 0], s: [.026, .046, .026] }); return k.done(); }
+export function sawGeo() { const k = new Kit(), c = 0xd5dce2; k.box(.105, .46, .006, 0, 0, 0, c); for (let i = 0; i < 11; i++) k.box(.026, .026, .006, .053, -.20 + i * .042, 0, 0xeef3f6, { r: [0, 0, PI / 4] }); return k.done(); }
+export function rackGeo() { // a red shopping basket on ropes. Long side along z; the player stands at +x or -x
+  const k = new Kit(), red = 0xd63a2c, dk = 0xa52a1f, L = .54, W = .27, H = .135; k.box(W, .010, L, 0, .005, 0, dk);
+  for (const s of [-1, 1]) { k.box(.018, .022, L + .02, s * W / 2, H, 0, red); k.box(.012, .020, L, s * W / 2, .012, 0, red); for (let i = 0; i < 10; i++) k.box(.009, H, .024, s * W / 2, H / 2, (i - 4.5) * .054, i % 2 ? red : dk); k.box(W + .02, .022, .018, 0, H, s * L / 2, red); k.box(W, .020, .012, 0, .012, s * L / 2, red); for (let i = 0; i < 5; i++) k.box(.024, H, .009, (i - 2) * .054, H / 2, s * L / 2, i % 2 ? red : dk); }
+  for (const x of [-1, 1]) for (const z of [-1, 1]) rod(k, [x * W / 2, H, z * L / 2], [0, .66, 0], .0045, .0045, 0xd9c08c, { seg: 5 }); k.tor(.020, .006, 0, .675, 0, 0x767c88, { seg: 10 });
+  for (const s of [-1, 1]) k.box(.010, .085, .40, s * (W / 2 + .028), H - .030, 0, 0xf6cf4a, { r: [0, 0, s * .42] });
+  return k.done();
+}
+export const JUNK_GEO = {
+  globe: k => { // "it doesn't snow in there. It's sand."
+    k.cyl(.041, .047, .028, 0, .014, 0, 0x6b3a22, { seg: 16 }); k.cyl(.0485, .0485, .006, 0, .005, 0, 0xe2b23c, { seg: 16 }); k.cyl(.043, .043, .004, 0, .029, 0, 0xe2b23c, { seg: 16 }); k.dome([.044, .016, .044], 0, .030, 0, 0xffffff, { seg: 12 });
+    k.cyl(.014, .021, .030, -.008, .056, -.004, 0xc4552e, { seg: 8 }); k.cyl(.0145, .0145, .006, -.008, .062, -.004, 0xe08a52, { seg: 8 }); k.cyl(.008, .011, .018, .016, .050, .004, 0xb84a28, { seg: 7 }); k.cyl(.0028, .0030, .022, .004, .052, .024, 0x3f7d45, { seg: 6 }); for (const s of [-1, 1]) k.cyl(.0022, .0022, .010, .004 + s * .006, .056, .024, 0x3f7d45, { seg: 5 });
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, r = .012 + (i % 5) * .007; k.box(.0034, .0034, .0034, Math.cos(a) * r, .058 + (i * 7 % 11) * .0052, Math.sin(a) * r, 0xffffff, { r: [i, i * 2, 0] }); } },
+  cactus: k => {
+    const g = 0x4a8f52, d = 0x3d7a45; k.cyl(.046, .034, .058, 0, .029, 0, 0xbf6238, { seg: 14 }); k.cyl(.050, .050, .015, 0, .060, 0, 0xcf7347, { seg: 14 }); k.cyl(.042, .042, .004, 0, .068, 0, 0x4a3324, { seg: 12 });
+    for (let i = 0; i < 9; i++) { const a = i * PI / 4.5; k.cyl(.0085, .0095, .150, Math.cos(a) * .0215, .140, Math.sin(a) * .0215, i % 2 ? g : d, { seg: 5 }); } k.ball([.030, .026, .030], 0, .214, 0, g, { seg: 10 }); k.ball(.012, .004, .242, .002, 0xff6fae, { seg: 7 }); k.ball(.007, .004, .250, .004, 0xffd84a, { seg: 6 });
+    for (const [s, y, h] of [[-1, .120, .062], [1, .150, .050]]) { rod(k, [s * .020, y, 0], [s * .056, y + .006, 0], .012, .012, d); k.ball(.0135, s * .057, y + .007, 0, g, { seg: 7 }); rod(k, [s * .057, y + .006, 0], [s * .059, y + h, 0], .013, .0125, g); k.ball(.0128, s * .059, y + h, 0, g, { seg: 7 }); }
+    for (let i = 0; i < 30; i++) { const a = i * 2.4, y = .080 + i * .0045; k.box(.013, .0016, .0016, Math.cos(a) * .036, y, Math.sin(a) * .036, 0xfff6d8, { r: [0, -a, .25] }); } },
+  ranch: k => {
+    k.cyl(.090, .071, .165, 0, .0825, 0, 0xf1f2ee, { seg: 18 }); k.cyl(.0868, .0785, .074, 0, .086, 0, 0x2f7a4a, { seg: 18 }); k.tor(.090, .0055, 0, .165, 0, 0xd8dbd6, { r: [PI / 2, 0, 0], seg: 20 }); k.cyl(.083, .083, .004, 0, .163, 0, 0x9aa09a, { seg: 18 });
+    k.tor(.092, .0036, 0, .160, 0, 0x8a9098, { arc: PI, seg: 16 }); k.cyl(.0085, .0085, .055, 0, .2525, 0, 0xc4261d, { r: [0, 0, PI / 2], seg: 8 }); },
+};
+export function junkGeo(id) { const k = new Kit(); JUNK_GEO[id](k); return k.done(); }
+export function blobGeo() { const k = new Kit(); k.ball(1, 0, 0, 0, 0xfffbf0, { seg: 12 }); return k.done(); } // ranch, at rest or in flight
+export function glassGeo() { return new THREE.SphereGeometry(.0505, 18, 12); }

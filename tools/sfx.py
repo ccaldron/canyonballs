@@ -1,5 +1,5 @@
-"""Synthesizes every sound effect and the music from scratch. usage: sfx.py <out dir> [crew-voice dir]"""
-import sys, subprocess, pathlib
+"""Synthesizes every sound effect and the music from scratch. usage: sfx.py <out dir> [crew-voice dir]   (ONLY=pot,glass keeps just those)"""
+import sys, os, subprocess, pathlib
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter
 SR = 32000; out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); R = np.random.default_rng(7)
@@ -22,12 +22,13 @@ def canyon(x, taps, L, wet=1.0, seed=1):  # discrete slaps off far walls, each d
         o[0, k:k+len(w)] += w*g*wet*np.cos(p*np.pi/2)*1.3; o[1, k:k+len(w)] += w*g*wet*np.sin(p*np.pi/2)*1.3
     return o
 def save(name, x, peak=.9, br='64k', drive=1.0):
+    if ONLY and name not in ONLY: return
     x = np.atleast_2d(np.asarray(x, float)); x = x/np.max(np.abs(x))*drive; x = np.tanh(x)/np.tanh(drive)*peak
     n = x.shape[1]; k = min(n//4, int(.02*SR));
     if name not in LOOPS: x[:, -k:] *= np.linspace(1, 0, k)
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac',str(x.shape[0]),'-i','-','-c:a','libmp3lame','-b:a',br,str(out/f'{name}.mp3')], input=x.T.astype('<f4').tobytes(), check=True)
     print(f'{name:9s} {n/SR:5.2f}s ch{x.shape[0]}')
-LOOPS = {'wind','saw','fuse','heart','mcalm','mwave','mboss'}
+ONLY = set(filter(None, os.environ.get('ONLY', '').split(','))); LOOPS = {'wind','saw','fuse','heart','mcalm','mwave','mboss'}
 def loop(x, fade): # crossfade the tail into the head, then add .25 s of wrap on both ends (loopStart = .25)
     x = np.atleast_2d(x); k = int(fade*SR); n = x.shape[1]-k; y = x[:, :n].copy(); w = np.linspace(0, 1, k); y[:, :k] = x[:, :k]*np.sqrt(w)+x[:, n:]*np.sqrt(1-w); p = int(.25*SR); return np.concatenate([y[:, -p:], y, y[:, :p]], 1)
 
@@ -178,3 +179,17 @@ m = Mix(4.4)
 for i, (n, d) in enumerate([('D4',.42), ('C#4',.42), ('C4',.42), ('B3',1.7)]):
     t = T(d); f = hz(n)*(1-.03*np.exp(-t/.05))*(1+(.03*np.sin(2*np.pi*5*t) if i == 3 else 0)); ph = 2*np.pi*np.cumsum(f)/SR; x = sum(np.sin(ph*h)*np.exp(-h*(.28+.5*np.abs(np.sin(np.pi*t/d*(1 if i < 3 else 3))-.2)**1.0)) for h in range(1, 14)); m.add(np.tanh(x)*np.minimum(1, t/.03)*np.minimum(1, (d-t)/.08), i*.47, .7)
 save('lose', m.done(.25)[:, int(.25*SR):], .8, '64k')
+
+# ---- close work on the deck. These have their own random stream so that adding one never changes the sounds above.
+R = np.random.default_rng(70)
+def ring(fs, d, tau): t = T(d); return sum(np.sin(2*np.pi*f*t+i*1.7)*np.exp(-t*(1+i*.55)/tau)/(1+i*.5) for i, f in enumerate(fs))*np.minimum(1, t/.0006)
+save('pot', fit(ring([587, 1395, 2350, 3420, 4710], .9, .16), f_(nz(.05), 2000, 9000)*ex(.05, .006, .0002)*1.2), .8, '56k', 1.2)
+def link(f): return ring([f, f*2.31, f*3.87], .16, .028)+f_(nz(.16), 3000, 9000)*ex(.16, .008, .0002)*.5
+chain = fit(*[at(link(R.uniform(1500, 3100))*R.uniform(.3, 1), k) for k in np.cumsum(R.uniform(.03, .11, 15))]); save('chain', chain, .6, '56k')
+save('clang', fit(wood(.9), ring([311, 742, 1180, 1930, 2870], 1.3, .22)*1.1, f_(nz(.1), 1500, 8000)*ex(.1, .01, .0002)*1.4, at(chain*.5, .10)), .9, '64k', 1.4)
+save('glass', fit(f_(nz(.5), 3500, 14000)*ex(.5, .035, .0003)*1.3, f_(nz(.2), 700, 3000)*ex(.2, .012, .0003)*.8, *[at(ring([R.uniform(2600, 8200)], .35, R.uniform(.03, .11))*R.uniform(.15, .5), abs(R.normal(0, .09))) for _ in range(26)]), .7, '64k')
+t = T(1.5); save('pour', fit(f_(nz(1.5), 200, 1400)*(.35+.65*np.abs(np.sin(2*np.pi*4.2*t))**3)*np.minimum(1, t/.05)*np.minimum(1, (1.5-t)/.3), *[at(sweep(.14, 210+17*(k % 3), 430, 1)*ex(.14, .05, .01)*.9, .05+.21*k) for k in range(6)]), .7, '48k')
+def chirp(f0, f1, d): t = T(d); f = f0+(f1-f0)*t/d+35*np.sin(2*np.pi*47*t); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.hanning(len(t))**.6
+save('squeak', fit(*[at(chirp(a, b, .22), k*.3) for k, (a, b) in enumerate([(1500, 2100), (1900, 1450), (1550, 2200), (1950, 1500)])]), .28, '48k')
+t = T(1.15); save('swing', f_(nz(1.15), 300, 2200)*np.maximum(0, np.sin(2*np.pi*4.2*t))**2*(.3+.7*t/1.15)*np.minimum(1, (1.15-t)/.06), .6, '48k')
+t = T(.6); f = 180+140*np.exp(-t/.2)+60*np.sin(2*np.pi*(24-14*t)*t)*np.exp(-t/.25); ph = 2*np.pi*np.cumsum(f)/SR; save('boing', (np.sin(ph)+.4*np.sin(2*ph)+.25*np.sin(3*ph))*np.exp(-t/.16)*np.minimum(1, t/.004), .6, '48k')

@@ -187,6 +187,8 @@ function buildRim() {
   // ranch shelf
   k.base = new THREE.Matrix4().makeRotationY(.62).setPosition(-1.52, .92, -.62); wood(k, .74, .035, .20, 0, 0, 0, 0x8a6238); wood(k, .74, .10, .02, 0, .05, -.10, 0x7a5430); wood(k, .05, 1.0, .05, -.3, -.5, 0, 0x5a3c22); wood(k, .05, 1.0, .05, .3, -.5, 0, 0x5a3c22); rim.shelf = k.base.clone(); k.base = null;
   wood(k, .10, .10, 3.2, -1.5, -.12, .75, 0x5a3c22); wood(k, .10, .10, 3.2, 1.72, -.12, .85, 0x5a3c22);
+  // a boom over your head for the clearance rack to hang from
+  wood(k, .11, 3.0, .11, .62, 1.4, 2.5, 0x5a3c22); wood(k, .09, .09, 2.75, .62, 2.92, 1.2, 0x6a4729); wood(k, .06, .06, 1.1, .62, 2.55, 2.1, 0x5a3c22, { r: [-.78, 0, 0] }); wood(k, 3.0, .075, .075, 0, 2.86, -.03, 0x6a4729);
   // coin-op viewer that takes your quarter and shows you nothing
   k.base = new THREE.Matrix4().makeRotationY(-.5).setPosition(2.35, 0, 1.0); k.cyl(.05, .09, 1.15, 0, .55, 0, 0x5c666e); k.ball([.20, .17, .15], 0, 1.28, 0, 0x6d7a84, { seg: 12 }); for (const x of [-.075, .075]) { k.cyl(.05, .055, .22, x, 1.30, -.14, 0x4d5860, { r: [Math.PI / 2, 0, 0] }); k.cyl(.035, .035, .1, x, 1.30, .17, 0x222222, { r: [Math.PI / 2, 0, 0] }); } k.box(.1, .06, .03, 0, 1.16, .14, 0xc8a83a); k.base = null;
   // trash can, cooler, cone

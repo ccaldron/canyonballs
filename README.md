@@ -9,6 +9,7 @@ A comedy sniper game for Meta Quest 3 (and phones, and desktops). Pirates are co
 - **The floor is your health bar.** Every hit breaks a plank. When you run out, you find out how Steve quit.
 - **The ranch is the other one.** Pirates who reach the dock take a barrel. Sink them before they round the bend and you get it back.
 - **Bullets take time to land.** Aim ahead of the boat. Tourist mode shows you where; Ranger mode doesn't.
+- **They climb.** From wave 2 on, grappling hooks land on your floor and pirates come up the chain to saw it off. They wear soup pots, so bullets bounce (once). Take a snow globe, a cactus or a bucket of ranch off the clearance rack, lean out and drop it on them. Whoever falls takes everybody below along.
 - **Between waves, Barb opens the gift shop.** Shoot the item you want.
 - **Don't shoot** the pink flamingo (bachelor party), Gary (endangered), or Dennis (mule).
 
@@ -22,13 +23,15 @@ A comedy sniper game for Meta Quest 3 (and phones, and desktops). Pirates are co
 | Fire | Squeeze all the way | Fire button | Left-click |
 | Zoom | Stick up or down | Zoom button | Wheel |
 | Reload early | B or Y | | R |
+| Drop things on climbers | Free hand: squeeze trigger or grip at the red basket, let go to drop | Toss button | T |
 
-Resting your free hand near the barrel steadies the rifle. Pull the other trigger to switch hands. You can play sitting down.
+Tilt the ranch bucket to pour it. Swing and let go to throw; parrots count. Resting your free hand near the barrel steadies the rifle. Pull the other trigger to switch hands. You can play sitting down.
 
 ## What's in here
 
 - `index.html`, `src/` - the game, as plain JavaScript modules. No build step: edit and refresh.
   - `game.js` has the waves, scoring, gift shop and boss. `WAVES`, `SHOP` and `DIFF` at the top are the easy things to change.
+  - `deck.js` has the climbers and the clearance rack.
   - `assets/lines.json` has everything anyone says.
 - `assets/` - generated data: the canyon, sky, lettering, sounds and voices.
 - `tools/` - the programs that generated them, if you want a different canyon or new lines. `tools/build.sh` runs the lot.
