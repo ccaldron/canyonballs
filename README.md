@@ -31,7 +31,7 @@ Resting your free hand near the barrel steadies the rifle. Pull the other trigge
   - `game.js` has the waves, scoring, gift shop and boss. `WAVES`, `SHOP` and `DIFF` at the top are the easy things to change.
   - `assets/lines.json` has everything anyone says.
 - `assets/` - generated data: the canyon, sky, lettering, sounds and voices.
-- `tools/` - the programs that generated them, if you want a different canyon or new lines.
+- `tools/` - the programs that generated them, if you want a different canyon or new lines. `tools/build.sh` runs the lot.
 - `lib/` - three.js (MIT).
 
 To run it on a computer: `python3 -m http.server`, then open `localhost:8000`.

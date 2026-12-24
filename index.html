@@ -41,6 +41,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
 #right u { display: block; width: 10px; height: 18px; border-radius: 3px 3px 2px 2px; background: linear-gradient(#2f7a4a 4px, #f7f5ea 4px 7px, #2f7a4a 7px 13px, #f7f5ea 13px) }
 #right u.x { background: #0006 }
 #say { position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 8px); transform: translateX(-50%); width: max-content; max-width: min(88vw, 620px); background: #160e09d9; border-radius: 6px; padding: 7px 14px 8px; font-size: 18px; text-align: center; text-wrap: balance }
+.scoped #say { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 72px) }
 #say b { color: var(--yel); font-weight: 800; margin-right: 7px }
 .touch #say { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 72px); font-size: 17px }
 #fire, #scope, #hold, #zoom { border-radius: 50%; padding: 0; display: grid; place-items: center; touch-action: none }

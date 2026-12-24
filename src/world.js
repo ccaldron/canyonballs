@@ -133,8 +133,8 @@ function buildPlants(n, get) {
   const bush = () => { const k = new Kit(); blob(k, 0, .40, 0, .52, 0xffffff); blob(k, .34, .28, .12, .34, 0xe0e0e0); return k.done(); };
   const far = () => { const k = new Kit(); blob(k, 0, .42, 0, .50, 0xffffff); return k.done(); };
   const small = () => { const k = new Kit(); blob(k, 0, .34, 0, .50, 0xffffff); return k.done(); };
-  const buckets = new Map(), mk = [tree, bush, small, far], col = [[.085, .115, .055], [.17, .235, .075], [.175, .185, .10], [.080, .108, .052]];
-  for (let i = 0; i < n; i++) { const p = get(i), r = Math.hypot(p[0], p[2]); if (p[3] / r < .0032 && Math.random() < .6) continue; if (p[4] === 0 && r < 48) continue; const key = (p[4] === 0 && r > 230 ? 3 : p[4]) * 10 + Math.floor((Math.atan2(p[0], -p[2]) + Math.PI) / (Math.PI / 3)); if (!buckets.has(key)) buckets.set(key, []); buckets.get(key).push(p); }
+  const buckets = new Map(), mk = [tree, bush, small, far, far], col = [[.085, .115, .055], [.17, .235, .075], [.175, .185, .10], [.080, .108, .052], [.165, .228, .075]];
+  for (let i = 0; i < n; i++) { const p = get(i), r = Math.hypot(p[0], p[2]); if (p[3] / r < .0032 && Math.random() < .6) continue; if (p[4] === 0 && r < 48) continue; const key = (p[4] === 0 && r > 230 ? 3 : p[4] === 1 && r > 400 ? 4 : p[4]) * 10 + Math.floor((Math.atan2(p[0], -p[2]) + Math.PI) / (Math.PI / 3)); if (!buckets.has(key)) buckets.set(key, []); buckets.get(key).push(p); }
   const mat = solidMat({ anim: 'inst' }), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (const [key, list] of buckets) { const kind = (key / 10) | 0, pool = new Pool(mk[kind](), mat, list.length); pool.begin();
     for (const [x, y, z, s, , l] of list) { m.compose(V(x, y - .05 * s, z), q.setFromEuler(e.set(0, rand(6.28), 0)), V(s * rand(.85, 1.25), s * rand(.8, 1.15), s * rand(.85, 1.25))); const v = rand(.75, 1.25), c = col[kind]; pool.put(m, 0, 0, 0, clamp(l * 1.7), 0, 0, 0, 0, c[0] * v * rand(.9, 1.2), c[1] * v, c[2] * v); }
