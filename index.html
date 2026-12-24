@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canyonballs</title>
+<meta name="claude:search" content="Canyonballs is a comedy sniper game set at the Grand Canyon. Pirates raft down the Colorado River to steal the ranch dressing from Phantom Ranch, and the player snipes them from a wobbly plank platform on the rim. Playable in VR on a Quest headset, or flat with touch or mouse. First-person shooter, sunset canyon, wooden park signs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='15' cy='18' r='12' fill='%2322242b'/%3E%3Cpath d='M22 9c2-5 5-6 8-4' stroke='%23b98a55' stroke-width='2.500' fill='none'/%3E%3Ccircle cx='29' cy='5' r='3' fill='%23ff8a2a'/%3E%3Cpath d='M9 17a6 6 0 1 1 12 0c0 3-1 4-3 5v3h-6v-3c-2-1-3-2-3-5z' fill='%23f6ecd2'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: Park; font-weight: 800; src: url(assets/np800.woff2) format('woff2'); font-display: swap }
+@font-face { font-family: Park; font-weight: 500; src: url(assets/np500.woff2) format('woff2'); font-display: swap }
+:root { --wood: #5d391f; --dark: #3a2210; --yel: #f6cf4a; --cream: #f6ecd2; --red: #d8432b }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #b98a68; color: var(--cream); font: 500 17px/1.35 Park, "Trebuchet MS", sans-serif; -webkit-user-select: none; user-select: none; touch-action: none; overscroll-behavior: none }
+canvas { position: fixed; inset: 0; display: block; touch-action: none; outline: 0 }
+button { font: 800 18px/1.1 Park, "Trebuchet MS", sans-serif; color: var(--dark); background: var(--yel); border: 0; border-radius: 6px; padding: 14px 18px; min-height: 52px; cursor: pointer; box-shadow: 0 4px 0 #a8791c, 0 8px 18px #0006 }
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 #a8791c }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+[hidden] { display: none !important }
+#title { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: max(14px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom)); pointer-events: none; transition: opacity .35s }
+#title > * { pointer-events: auto }
+#title.off { opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s }
+#sign { width: min(92vw, 640px); filter: drop-shadow(0 14px 18px #0008); margin-top: 2vh }
+#sign svg { display: block; width: 100% }
+#go { width: min(92vw, 640px); display: grid; gap: 14px; grid-template-columns: 1fr 1fr }
+#go small { display: block; font: 500 14px/1.25 Park, sans-serif; margin-top: 5px }
+#vr { grid-column: 1 / -1; background: var(--red); color: #fff; box-shadow: 0 4px 0 #7f1f10, 0 8px 18px #0006; font-size: 22px }
+#note { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 15px; text-shadow: 0 1px 4px #000c }
+#bar { grid-column: 1 / -1; height: 52px; border-radius: 6px; background: var(--dark); overflow: hidden; position: relative; display: grid; place-items: center; font-weight: 800; color: var(--cream) }
+#bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: #8a5a2c; transition: width .2s }
+#bar b { position: relative }
+#hud { position: fixed; inset: 0; pointer-events: none; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) }
+#hud button { pointer-events: auto; position: absolute }
+.plaque { position: absolute; top: max(10px, env(safe-area-inset-top)); background: var(--wood); border: 3px solid var(--dark); border-radius: 5px; padding: 6px 12px 5px; font-weight: 800; box-shadow: 0 3px 8px #0006 }
+#left { left: 10px; font-size: 15px; line-height: 1.2 }
+#left b { display: block; color: var(--yel); font-size: 24px; line-height: 1.05; font-variant-numeric: tabular-nums }
+#right { right: 10px; display: grid; gap: 5px; justify-items: end; font-size: 13px; min-height: 58px; align-content: center }
+#right span { display: flex; gap: 3px; align-items: center }
+#right i { display: block; width: 7px; height: 20px; border-radius: 1px; background: #d9a868 }
+#right i.x { background: #0006 }
+#right u { display: block; width: 10px; height: 18px; border-radius: 3px 3px 2px 2px; background: linear-gradient(#2f7a4a 4px, #f7f5ea 4px 7px, #2f7a4a 7px 13px, #f7f5ea 13px) }
+#right u.x { background: #0006 }
+#say { position: absolute; left: 50%; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 8px); transform: translateX(-50%); width: max-content; max-width: min(88vw, 620px); background: #160e09d9; border-radius: 6px; padding: 7px 14px 8px; font-size: 18px; text-align: center; text-wrap: balance }
+#say b { color: var(--yel); font-weight: 800; margin-right: 7px }
+.touch #say { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 72px); font-size: 17px }
+#fire, #scope, #hold, #zoom { border-radius: 50%; padding: 0; display: grid; place-items: center; touch-action: none }
+#fire { right: 14px; bottom: max(26px, env(safe-area-inset-bottom)); width: 104px; height: 104px; background: var(--red); color: #fff; box-shadow: 0 5px 0 #7f1f10, 0 8px 18px #0006; font-size: 25px }
+#scope { right: 128px; bottom: max(20px, env(safe-area-inset-bottom)); width: 76px; height: 76px; font-size: 16px }
+#zoom { right: 34px; bottom: calc(max(26px, env(safe-area-inset-bottom)) + 120px); width: 60px; height: 60px; min-height: 0; font-size: 16px }
+#hold { left: 14px; bottom: max(26px, env(safe-area-inset-bottom)); width: 96px; height: 96px; font-size: 16px; background: var(--cream); box-shadow: 0 4px 0 #a39468, 0 8px 18px #0006 }
+#fire.on { filter: brightness(1.25) } #hold.on { background: #9fe6ff }
+#mute { left: 50%; margin-left: -23px; top: max(10px, env(safe-area-inset-top)); width: 46px; min-height: 44px; height: 44px; padding: 0; background: var(--wood); box-shadow: 0 3px 8px #0006; border: 3px solid var(--dark) }
+#mute svg { display: block; margin: auto; width: 22px; fill: none; stroke: var(--yel); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round } #mute.off .w { display: none } #mute:not(.off) .m { display: none }
+body:not(.touch) #fire, body:not(.touch) #scope, body:not(.touch) #hold, body:not(.touch) #zoom, body:not(.scoped) #zoom { display: none }
+@media (min-aspect-ratio: 1/1) { #sign { width: min(74vw, 90vh, 640px) } #go { width: min(74vw, 640px); grid-template-columns: 1fr 1fr } .touch #say { top: calc(max(10px, env(safe-area-inset-top)) + 52px); max-width: 52vw } }
+@media (max-height: 480px) { #sign { width: min(60vw, 84vh) } #go { gap: 10px } #go small, #note { font-size: 13px } button { min-height: 44px; padding: 9px 14px } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="title">
+  <div id="sign">
+    <svg viewBox="0 0 640 250" role="img" aria-label="Canyonballs">
+      <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d4526"/><stop offset="1" stop-color="#502f18"/></linearGradient><radialGradient id="k" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#6b707c"/><stop offset=".45" stop-color="#2b2d34"/><stop offset="1" stop-color="#0c0c10"/></radialGradient></defs>
+      <path d="M92 190h26v60H92zM522 190h26v60h-26z" fill="#3a2210"/>
+      <path d="M22 26 40 10h560l18 16v156l-18 16H40l-18-16z" fill="#2f1b0c"/><path d="M30 30 44 18h552l14 12v148l-14 12H44l-14-12z" fill="url(#w)"/>
+      <path d="M36 58c150-9 330 8 568-3M36 104c220 9 380-7 568 2M36 150c190-8 390 8 568-2" stroke="#3f2411" stroke-width="2" fill="none" opacity=".55"/>
+      <path d="M42 34 50 27h540l8 7v140l-8 7H50l-8-7z" fill="none" stroke="#f6cf4a" stroke-width="3"/>
+      <g font-family="Park,'Trebuchet MS',sans-serif" font-weight="800" fill="#f6cf4a" text-anchor="middle"><text x="172" y="124" font-size="82" textLength="222" lengthAdjust="spacingAndGlyphs">CANY</text><text x="463" y="124" font-size="82" textLength="252" lengthAdjust="spacingAndGlyphs">NBALLS</text><text x="320" y="164" font-size="23.5" fill="#f6ecd2" font-weight="800">Pirates. The Grand Canyon. One rifle.</text></g>
+      <circle cx="310" cy="96" r="30" fill="url(#k)"/><path d="M322 70l6-11 9 5-6 11z" fill="#4a4d57"/><path d="M333 60c6-12 16-14 22-8" stroke="#e8dcc0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="m357 38 3 9 9-3-5 8 8 5-9 1 1 9-7-6-6 7v-9l-9-2 8-5-4-8 8 3z" fill="#ff8a2a"/><g fill="#f6ecd2"><path d="M298 92a12 11 0 1 1 24 0c0 5-2 8-5 9v6h-14v-6c-3-1-5-4-5-9z"/></g><circle cx="305" cy="93" r="3.2" fill="#15151a"/><circle cx="315" cy="93" r="3.2" fill="#15151a"/>
+    </svg>
+  </div>
+  <div id="go">
+    <div id="bar"><i></i><b>Carving the canyon</b></div>
+    <button id="vr" hidden>Enter VR</button>
+    <button id="tourist" hidden>Tourist<small>Easier: shows where to aim</small></button>
+    <button id="ranger" hidden>Ranger<small>Harder: fewer planks</small></button>
+    <p id="note" hidden></p>
+  </div>
+</div>
+<div id="hud" hidden>
+  <div id="left" class="plaque"><span id="wave"></span><b id="score">0</b></div>
+  <button id="mute" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="m" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+  <div id="right" class="plaque"><span id="planks"></span><span id="ranch"></span></div>
+  <div id="say" hidden><b></b><span></span></div>
+  <button id="hold">Hold<br>breath</button><button id="zoom">Zoom</button><button id="scope">Scope</button><button id="fire">Fire</button>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
